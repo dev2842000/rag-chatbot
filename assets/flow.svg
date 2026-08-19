@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="step" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eef2ff"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="220" fill="none"/>
+
+  <!-- connecting line -->
+  <line x1="60" y1="70" x2="1140" y2="70" stroke="#c7d2fe" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+
+  <!-- Step 1 -->
+  <g transform="translate(20,30)">
+    <circle cx="40" cy="40" r="40" fill="url(#step)" stroke="#6366f1" stroke-width="2"/>
+    <text x="40" y="49" text-anchor="middle" font-size="26">💬</text>
+    <text x="40" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">1. Message</text>
+    <text x="40" y="124" text-anchor="middle" font-size="12" fill="#4338ca">WhatsApp / Web</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g transform="translate(220,30)">
+    <circle cx="40" cy="40" r="40" fill="url(#step)" stroke="#6366f1" stroke-width="2"/>
+    <text x="40" y="49" text-anchor="middle" font-size="26">🔎</text>
+    <text x="40" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">2. Retrieve</text>
+    <text x="40" y="124" text-anchor="middle" font-size="12" fill="#4338ca">TF-IDF top-5</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g transform="translate(420,30)">
+    <circle cx="40" cy="40" r="40" fill="url(#step)" stroke="#6366f1" stroke-width="2"/>
+    <text x="40" y="49" text-anchor="middle" font-size="26">🏦</text>
+    <text x="40" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">3. Live data</text>
+    <text x="40" y="124" text-anchor="middle" font-size="12" fill="#4338ca">Txns + limits</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g transform="translate(620,30)">
+    <circle cx="40" cy="40" r="40" fill="url(#step)" stroke="#6366f1" stroke-width="2"/>
+    <text x="40" y="49" text-anchor="middle" font-size="26">🧠</text>
+    <text x="40" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">4. Generate</text>
+    <text x="40" y="124" text-anchor="middle" font-size="12" fill="#4338ca">Claude answer</text>
+  </g>
+
+  <!-- Step 5 -->
+  <g transform="translate(820,30)">
+    <circle cx="40" cy="40" r="40" fill="url(#step)" stroke="#6366f1" stroke-width="2"/>
+    <text x="40" y="49" text-anchor="middle" font-size="26">🙋</text>
+    <text x="40" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">5. Escalate</text>
+    <text x="40" y="124" text-anchor="middle" font-size="12" fill="#4338ca">If unsure → agent</text>
+  </g>
+
+  <!-- Step 6 -->
+  <g transform="translate(1020,30)">
+    <circle cx="40" cy="40" r="40" fill="url(#step)" stroke="#6366f1" stroke-width="2"/>
+    <text x="40" y="49" text-anchor="middle" font-size="26">📈</text>
+    <text x="40" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">6. Learn</text>
+    <text x="40" y="124" text-anchor="middle" font-size="12" fill="#4338ca">Saved as new data</text>
+  </g>
+</svg>

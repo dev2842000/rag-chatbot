@@ -1,0 +1,21 @@
+{
+  "name": "rag-chatbot",
+  "version": "1.0.0",
+  "description": "RAG-powered support chatbot — Web + WhatsApp",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "chat-migration": "node chat-migration.js freshchat transcript",
+    "dev": "node --watch server.js",
+    "cli": "node cli.js",
+    "pipeline": "node pipeline.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.52.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "natural": "^8.0.1",
+    "pg": "^8.18.0",
+    "twilio": "^5.12.2"
+  }
+}

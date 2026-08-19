@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="bubbleBot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="bubbleUser" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="300" fill="url(#bg)"/>
+
+  <!-- subtle grid dots -->
+  <g opacity="0.12">
+    <circle cx="60" cy="40" r="2" fill="#ffffff"/>
+    <circle cx="120" cy="80" r="2" fill="#ffffff"/>
+    <circle cx="1140" cy="50" r="2" fill="#ffffff"/>
+    <circle cx="1080" cy="240" r="2" fill="#ffffff"/>
+    <circle cx="200" cy="250" r="2" fill="#ffffff"/>
+    <circle cx="980" cy="90" r="2" fill="#ffffff"/>
+  </g>
+
+  <!-- chat bubbles motif, right side -->
+  <g transform="translate(860,60)" filter="url(#soft)">
+    <rect x="0" y="0" width="230" height="56" rx="18" fill="url(#bubbleBot)"/>
+    <text x="24" y="35" font-family="Menlo, Consolas, monospace" font-size="17" fill="#ffffff">retrieve · reason · answer</text>
+  </g>
+  <g transform="translate(940,130)" filter="url(#soft)">
+    <rect x="0" y="0" width="200" height="52" rx="18" fill="url(#bubbleUser)"/>
+    <text x="22" y="33" font-family="Menlo, Consolas, monospace" font-size="16" fill="#052e1a">"where's my transfer?"</text>
+  </g>
+  <g transform="translate(880,196)" filter="url(#soft)">
+    <rect x="0" y="0" width="250" height="52" rx="18" fill="url(#bubbleBot)"/>
+    <text x="22" y="33" font-family="Menlo, Consolas, monospace" font-size="16" fill="#ffffff">sent — arrives in ~2 hrs</text>
+  </g>
+
+  <!-- title -->
+  <text x="70" y="120" font-family="Helvetica, Arial, sans-serif" font-size="58" font-weight="700" fill="#ffffff">RAG Chatbot</text>
+  <text x="70" y="160" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#c7d2fe">Retrieval-augmented support bot · Web + WhatsApp</text>
+
+  <!-- feature pills -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600">
+    <rect x="70" y="192" width="140" height="34" rx="17" fill="#ffffff" opacity="0.12"/>
+    <text x="90" y="214" fill="#e0e7ff">TF-IDF retrieval</text>
+
+    <rect x="222" y="192" width="118" height="34" rx="17" fill="#ffffff" opacity="0.12"/>
+    <text x="242" y="214" fill="#e0e7ff">Claude Sonnet</text>
+
+    <rect x="352" y="192" width="150" height="34" rx="17" fill="#ffffff" opacity="0.12"/>
+    <text x="372" y="214" fill="#e0e7ff">Human escalation</text>
+
+    <rect x="514" y="192" width="150" height="34" rx="17" fill="#ffffff" opacity="0.12"/>
+    <text x="534" y="214" fill="#e0e7ff">Self-learning KB</text>
+  </g>
+</svg>

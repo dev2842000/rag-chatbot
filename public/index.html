@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crobo Support Chat</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; height: 100vh; display: flex; flex-direction: column; }
+
+        .header { background: #4338ca; padding: 16px 24px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .header .logo { width: 42px; height: 42px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #4338ca; font-size: 20px; }
+        .header h1 { color: white; font-size: 18px; font-weight: 600; }
+        .header p { color: #c7d2fe; font-size: 13px; }
+        .header .badge { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+        .header .badge span { background: #3730a3; color: #c7d2fe; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .header .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+        .header .badge .offline { background: #f87171; }
+
+        /* ── Pre-chat form ── */
+        #prechat { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .prechat-card { background: white; border-radius: 16px; padding: 32px; width: 100%; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .prechat-card h2 { font-size: 18px; color: #1f2937; margin-bottom: 6px; }
+        .prechat-card p { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+        .prechat-card label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; margin-top: 14px; }
+        .prechat-card input { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: border 0.2s; }
+        .prechat-card input:focus { border-color: #4338ca; box-shadow: 0 0 0 3px rgba(67,56,202,0.1); }
+        .prechat-card input.error { border-color: #ef4444; }
+        .err-msg { font-size: 11px; color: #ef4444; margin-top: 3px; display: none; }
+        .prechat-card button { width: 100%; background: #4338ca; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 22px; transition: background 0.2s; }
+        .prechat-card button:hover { background: #3730a3; }
+
+        /* ── Chat ── */
+        #chatWrapper { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+        .chat-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+
+        .message { max-width: 70%; padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .message.bot { background: white; color: #1f2937; border: 1px solid #e5e7eb; border-bottom-left-radius: 4px; align-self: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .message.user { background: #4338ca; color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+        .message .meta { font-size: 11px; color: #9ca3af; margin-top: 8px; padding-top: 6px; border-top: 1px solid #f3f4f6; display: flex; gap: 8px; flex-wrap: wrap; }
+        .message .meta .tag { background: #f3f4f6; padding: 2px 8px; border-radius: 10px; }
+        .message .meta .account-tag { background: #fef3c7; color: #92400e; }
+
+        .typing { align-self: flex-start; background: white; border: 1px solid #e5e7eb; padding: 14px 22px; border-radius: 18px; border-bottom-left-radius: 4px; display: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .typing.show { display: flex; gap: 6px; }
+        .typing span { width: 8px; height: 8px; background: #9ca3af; border-radius: 50%; animation: bounce 1.4s infinite; }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
+
+        .quick-btns { padding: 0 20px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .quick-btns button { background: white; border: 1px solid #e5e7eb; color: #4b5563; padding: 8px 16px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .quick-btns button:hover { border-color: #4338ca; color: #4338ca; background: #eef2ff; transform: translateY(-1px); }
+
+        .input-area { border-top: 1px solid #e5e7eb; background: white; padding: 16px 20px; display: flex; gap: 10px; }
+        .input-area input { flex: 1; border: 1px solid #d1d5db; border-radius: 24px; padding: 12px 20px; font-size: 14px; outline: none; transition: all 0.2s; }
+        .input-area input:focus { border-color: #4338ca; box-shadow: 0 0 0 3px rgba(67,56,202,0.1); }
+        .input-area button { background: #4338ca; color: white; border: none; padding: 12px 24px; border-radius: 24px; font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+        .input-area button:hover { background: #3730a3; transform: translateY(-1px); }
+        .input-area button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">C</div>
+        <div>
+            <h1>Crobo Support</h1>
+            <p id="headerSub">AI Assistant &bull; RAG-powered</p>
+        </div>
+        <div class="badge">
+            <div class="dot" id="statusDot"></div>
+            <span id="status">Connecting...</span>
+        </div>
+    </div>
+
+    <!-- Pre-chat form -->
+    <div id="prechat">
+        <div class="prechat-card">
+            <h2>Welcome to Crobo Support</h2>
+            <p>Please share your details so our team can assist you better.</p>
+
+            <label>Full Name *</label>
+            <input type="text" id="pcName" placeholder="e.g. Rahul Sharma" autocomplete="name">
+            <div class="err-msg" id="errName">Please enter your name</div>
+
+            <label>Registered Email *</label>
+            <input type="email" id="pcEmail" placeholder="e.g. rahul@gmail.com" autocomplete="email">
+            <div class="err-msg" id="errEmail">Please enter a valid email</div>
+
+            <label>Registered Mobile Number *</label>
+            <input type="tel" id="pcPhone" placeholder="e.g. +1 (555) 123-4567" autocomplete="tel">
+            <div class="err-msg" id="errPhone">Please enter your mobile number</div>
+
+            <button onclick="startChat()">Start Chat</button>
+        </div>
+    </div>
+
+    <!-- Chat UI -->
+    <div id="chatWrapper">
+        <div class="chat-area" id="chatArea">
+            <div class="message bot" id="welcomeMsg"></div>
+        </div>
+
+        <div class="quick-btns" id="quickBtns">
+            <button onclick="sendQuick('My KYC verification failed')">KYC failed</button>
+            <button onclick="sendQuick('My transaction has been pending for 3 days')">Transaction pending</button>
+            <button onclick="sendQuick('I am unable to login to my account')">Can\'t login</button>
+            <button onclick="sendQuick('I want a refund for my failed transfer')">Refund</button>
+            <button onclick="sendQuick('How do I add a beneficiary bank account?')">Add bank</button>
+            <button onclick="sendQuick('My transfer failed, what should I do?')">Transfer failed</button>
+            <button onclick="sendQuick('I need to speak to a human agent')" style="border-color:#4338ca;color:#4338ca">Talk to agent</button>
+        </div>
+
+        <div class="typing" id="typing"><span></span><span></span><span></span></div>
+
+        <div class="input-area">
+            <input type="text" id="msgInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendMsg()">
+            <button onclick="sendMsg()" id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatArea = document.getElementById('chatArea');
+        const msgInput = document.getElementById('msgInput');
+        const typing   = document.getElementById('typing');
+        const quickBtns = document.getElementById('quickBtns');
+        const sessionId = localStorage.getItem('crobo_session_id') || ('session_' + Math.random().toString(36).slice(2, 10));
+        localStorage.setItem('crobo_session_id', sessionId);
+
+        let busy = false;
+        let userEmail = null;
+        let userName  = null;
+        let userPhone = null;
+        let userToken = null;
+        let agentMode = false;
+        let pollInterval = null;
+        const lastSeenMessageIds = new Set();
+        let conversationId    = null;
+        let freshchatUserId   = null;
+
+        // ── Pre-chat form ──────────────────────────────────────
+        function startChat() {
+            const name  = document.getElementById('pcName').value.trim();
+            const email = document.getElementById('pcEmail').value.trim();
+            const phone = document.getElementById('pcPhone').value.trim();
+            let valid = true;
+
+            document.querySelectorAll('.err-msg').forEach(e => e.style.display = 'none');
+            document.querySelectorAll('.prechat-card input').forEach(e => e.classList.remove('error'));
+
+            if (!name) {
+                document.getElementById('errName').style.display = 'block';
+                document.getElementById('pcName').classList.add('error');
+                valid = false;
+            }
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                document.getElementById('errEmail').style.display = 'block';
+                document.getElementById('pcEmail').classList.add('error');
+                valid = false;
+            }
+            if (!phone || phone.replace(/\D/g, '').length < 7) {
+                document.getElementById('errPhone').style.display = 'block';
+                document.getElementById('pcPhone').classList.add('error');
+                valid = false;
+            }
+            if (!valid) return;
+
+            userName  = name;
+            userEmail = email;
+            userPhone = phone;
+            localStorage.setItem('crobo_user_name',  userName);
+            localStorage.setItem('crobo_user_email', userEmail);
+            localStorage.setItem('crobo_user_phone', userPhone);
+            showChat();
+        }
+
+        function showChat() {
+            document.getElementById('prechat').style.display = 'none';
+            document.getElementById('chatWrapper').style.display = 'flex';
+            document.getElementById('welcomeMsg').textContent =
+                '👋 Hi ' + userName.split(' ')[0] + '! I\'m the Crobo support assistant. How can I help you today?';
+            msgInput.focus();
+            loadStatus();
+            restoreSession();
+        }
+
+        // On load: pre-fill from URL params (passed by app) or localStorage
+        (function init() {
+            const params = new URLSearchParams(window.location.search);
+            const pName  = params.get('name');
+            const pEmail = params.get('email');
+            const pPhone = params.get('phone');
+            const pToken = params.get('token');
+
+            // Store token in memory (not localStorage — security)
+            if (pToken) userToken = pToken;
+
+            // If app passed all details via URL → skip form entirely
+            if (pName && pEmail && pPhone) {
+                userName  = pName;
+                userEmail = pEmail;
+                userPhone = pPhone;
+                localStorage.setItem('crobo_user_name',  userName);
+                localStorage.setItem('crobo_user_email', userEmail);
+                localStorage.setItem('crobo_user_phone', userPhone);
+                // Clean URL without reloading
+                window.history.replaceState({}, '', window.location.pathname);
+                showChat();
+                return;
+            }
+
+            // Pre-fill form fields if partial URL params available
+            if (pName)  document.getElementById('pcName').value  = pName;
+            if (pEmail) document.getElementById('pcEmail').value = pEmail;
+            if (pPhone) document.getElementById('pcPhone').value = pPhone;
+
+            // Skip form if already stored in localStorage
+            const sName  = localStorage.getItem('crobo_user_name');
+            const sEmail = localStorage.getItem('crobo_user_email');
+            const sPhone = localStorage.getItem('crobo_user_phone');
+            if (sName && sEmail && sPhone) {
+                userName = sName; userEmail = sEmail; userPhone = sPhone;
+                showChat();
+            }
+        })();
+
+        function loadStatus() {
+            Promise.all([
+                fetch('/api/config').then(r => r.json()).catch(() => ({})),
+                fetch('/api/health').then(r => r.json()).catch(() => ({}))
+            ]).then(([, health]) => {
+                document.getElementById('status').textContent = (health.conversations_indexed || 0) + ' conversations indexed';
+                document.getElementById('statusDot').className = 'dot' + (health.has_api_key ? '' : ' offline');
+            });
+        }
+
+        // ── Agent polling ──────────────────────────────────────
+        function startAgentPolling() {
+            if (pollInterval) return;
+            pollInterval = setInterval(pollAgentMessages, 5000);
+        }
+        function stopAgentPolling() {
+            if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+        }
+        async function pollAgentMessages() {
+            if (!agentMode && !conversationId) return;
+            try {
+                var url = '/api/agent/messages?session_id=' + encodeURIComponent(sessionId);
+                if (conversationId) url += '&conversation_id=' + encodeURIComponent(conversationId);
+                const res  = await fetch(url);
+                const data = await res.json();
+                if (!data.messages || !data.messages.length) return;
+                data.messages.forEach(function(m) {
+                    if (m.id && !lastSeenMessageIds.has(m.id) && m.content) {
+                        if (m.actor_type === 'agent' || m.actor_type === 'bot') {
+                            lastSeenMessageIds.add(m.id);
+                            addMessage(m.content, 'bot', '<span class="tag" style="background:#dcfce7;color:#166534">Agent</span>');
+                        } else if (m.actor_type === 'user') {
+                            lastSeenMessageIds.add(m.id);
+                        }
+                    }
+                });
+            } catch (e) { /* ignore */ }
+        }
+
+        // ── Restore session on load ────────────────────────────
+        function restoreSession() {
+            fetch('/api/session?session_id=' + encodeURIComponent(sessionId))
+                .then(r => r.json())
+                .then(function(session) {
+                    if (session.history && session.history.length > 0) {
+                        var welcome = document.getElementById('welcomeMsg');
+                        if (welcome) welcome.remove();
+                        session.history.forEach(function(h) {
+                            addMessage(h.content, h.role === 'user' ? 'user' : 'bot', null);
+                        });
+                    }
+                    conversationId  = session.conversation_id || localStorage.getItem('crobo_conversation_id');
+                    freshchatUserId = session.user_id || localStorage.getItem('crobo_user_id');
+                    if (session.agent_mode || conversationId) {
+                        if (conversationId) localStorage.setItem('crobo_conversation_id', conversationId);
+                        if (freshchatUserId) localStorage.setItem('crobo_user_id', freshchatUserId);
+                        agentMode = true;
+                        document.getElementById('headerSub').textContent = 'Chatting with agent';
+                        fetch('/api/agent/messages?session_id=' + encodeURIComponent(sessionId) + (conversationId ? '&conversation_id=' + encodeURIComponent(conversationId) : ''))
+                            .then(r => r.json())
+                            .then(function(data) {
+                                if (data.messages) {
+                                    data.messages.forEach(function(m) {
+                                        if (m.id && m.content && (m.actor_type === 'agent' || m.actor_type === 'bot')) {
+                                            lastSeenMessageIds.add(m.id);
+                                            addMessage(m.content, 'bot', '<span class="tag" style="background:#dcfce7;color:#166534">Agent</span>');
+                                        }
+                                    });
+                                }
+                                startAgentPolling();
+                            })
+                            .catch(function() { startAgentPolling(); });
+                    }
+                })
+                .catch(function() {});
+        }
+
+        function addMessage(text, role, meta) {
+            const div = document.createElement('div');
+            div.className = 'message ' + role;
+            div.textContent = text;
+            if (meta) {
+                const m = document.createElement('div');
+                m.className = 'meta';
+                m.innerHTML = meta;
+                div.appendChild(m);
+            }
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function sendQuick(text) { msgInput.value = text; sendMsg(); }
+
+        async function sendMsg() {
+            const text = msgInput.value.trim();
+            if (!text || busy) return;
+
+            addMessage(text, 'user');
+            msgInput.value = '';
+            quickBtns.style.display = 'none'; // hide while waiting for reply
+            busy = true;
+            typing.classList.add('show');
+            chatArea.scrollTop = chatArea.scrollHeight;
+            document.getElementById('sendBtn').disabled = true;
+
+            try {
+                const body = {
+                    message:    text,
+                    session_id: sessionId,
+                    user_name:  userName,
+                    user_email: userEmail,
+                    user_phone: userPhone,
+                    user_token: userToken,
+                };
+                if (agentMode && conversationId) body.conversation_id = conversationId;
+                if (agentMode && freshchatUserId) body.user_id = freshchatUserId;
+
+                const res  = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+
+                // If server cleared agent mode (conversation was resolved), reset local state
+                if (agentMode && !data.agent_mode && !data.escalated) {
+                    agentMode = false;
+                    conversationId = null;
+                    freshchatUserId = null;
+                    localStorage.removeItem('crobo_conversation_id');
+                    localStorage.removeItem('crobo_user_id');
+                    document.getElementById('headerSub').textContent = 'AI Assistant \u2022 RAG-powered';
+                    stopAgentPolling();
+                }
+
+                if (data.error && !res.ok) {
+                    addMessage('Error: ' + (data.escalation_error || data.error), 'bot',
+                        '<span class="tag" style="background:#fecaca;color:#991b1b">Failed</span>');
+                } else {
+                    if (data.conversation_id && data.escalated) {
+                        conversationId  = data.conversation_id;
+                        freshchatUserId = data.user_id;
+                        localStorage.setItem('crobo_conversation_id', conversationId);
+                        if (freshchatUserId) localStorage.setItem('crobo_user_id', freshchatUserId);
+                        agentMode = true;
+                        startAgentPolling();
+                        document.getElementById('headerSub').textContent = 'Chatting with agent';
+                    }
+                    if (data.agent_mode && !data.silent) {
+                        addMessage(data.response || 'Message sent.', 'bot',
+                            '<span class="tag" style="background:#dcfce7;color:#166534">Agent mode</span>');
+                    } else if (!data.agent_mode && data.response) {
+                        let meta = '';
+                        if (data.intent) meta += '<span class="tag">' + data.intent + '</span>';
+                        if (data.retrieved_count != null) meta += '<span class="tag">' + data.retrieved_count + ' refs</span>';
+                        if (data.top_score != null) meta += '<span class="tag">score: ' + data.top_score.toFixed(2) + '</span>';
+                        if (data.needs_account_lookup) meta += '<span class="tag account-tag">account lookup</span>';
+                        if (data.escalated) meta += '<span class="tag" style="background:#dcfce7;color:#166534">Connected to agent</span>';
+                        addMessage(data.response, 'bot', meta);
+                    }
+                }
+            } catch (e) {
+                addMessage('Connection error. Is the server running?', 'bot');
+            }
+
+            typing.classList.remove('show');
+            if (!agentMode) quickBtns.style.display = 'flex';
+            document.getElementById('sendBtn').disabled = false;
+            busy = false;
+            msgInput.focus();
+        }
+    </script>
+</body>
+</html>

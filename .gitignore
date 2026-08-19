@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets (never commit)
+.env
+.env.local
+.env.*.local
+
+# Logs and debug
+logs/
+*.log
+npm-debug.log*
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+.agents/
+.claude/
+.cursor/
+*.swp
+*.swo
+
+# Optional: uncomment if you don't want to track large RAG data in git
+# data/
+
+# Real customer data (excluded from this portfolio copy)
+data/
